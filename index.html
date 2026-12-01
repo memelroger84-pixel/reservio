@@ -160,5 +160,80 @@
     "sb_publishable_VqBhqsgRSGX9KI9GeoJarQ_cMajVK1Q"
   );
 </script>
+  
+<!-- Connexion de RESERVIO à Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://bhxckogxczxsgudisicl.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_VqBhqsgRSGX9KI9GeoJarQ_cMajVK1Q";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("reservation-form");
+
+if (form) {
+  const message = document.createElement("p");
+  message.style.padding = "10px";
+  form.appendChild(message);
+
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const nom = form.querySelector("#nom, input[type='text']");
+    const telephone = form.querySelector(
+      "#telephone, #tel, input[type='tel']"
+    );
+    const service = form.querySelector("#service, select");
+    const date = form.querySelector(
+      "#date, input[type='date']"
+    );
+    const heure = form.querySelector(
+      "#heure, input[type='time']"
+    );
+
+    if (!nom || !telephone || !service || !date || !heure) {
+      message.textContent =
+        "Erreur : vérifiez les champs du formulaire.";
+      return;
+    }
+
+    const bouton = form.querySelector(
+      "button[type='submit'], input[type='submit'], button"
+    );
+
+    if (bouton) bouton.disabled = true;
+
+    message.textContent = "Envoi de votre réservation...";
+
+    const { error } = await db
+      .from("reservations")
+      .insert([{
+        nom_client: nom.value.trim(),
+        telephone_client: telephone.value.trim(),
+        service: service.value,
+        date_reservation: date.value,
+        heure_reservation: heure.value
+      }]);
+
+    if (bouton) bouton.disabled = false;
+
+    if (error) {
+      console.error(error);
+      message.textContent =
+        "Impossible d'enregistrer. Veuillez réessayer.";
+    } else {
+      message.textContent =
+        "Votre demande de réservation a été envoyée avec succès !";
+      form.reset();
+    }
+  });
+}
+</script>
+
 </body>
 </html>
