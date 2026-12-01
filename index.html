@@ -252,6 +252,34 @@ if (form) {
   });
 }
 </script>
+  <script>
+document.getElementById("professionnel-form").addEventListener("submit", async function(e) {
+  e.preventDefault();
 
+  const nom = document.getElementById("nom-commercial").value.trim();
+  const email = document.getElementById("email-professionnel").value.trim();
+  const telephone = document.getElementById("telephone-professionnel").value.trim();
+  const categorie = document.getElementById("categorie-professionnel").value;
+
+  const { data, error } = await db
+    .from("professionnels")
+    .insert([{
+      nom_commercial: nom,
+      email: email,
+      telephone: telephone,
+      categorie: categorie
+    }]);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert("Inscription enregistrée avec succès !");
+  this.reset();
+});
+</script>
+  
+  
 </body>
 </html>
